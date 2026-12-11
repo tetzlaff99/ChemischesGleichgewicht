@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemisches Gleichgewicht – Lernpfad</title>
+<style>
+:root{ --ink:#1d2733; --muted:#5b6673; --line:#d6dce2; --bg:#f3f5f7; --acc:#17324d; --soft:#eef3f7;
+  --left:#2b6cb0; --right:#c05621; --ok:#2f7d4a; --ok-soft:#e5f3ea; --bad:#b83232; --bad-soft:#f8e6e6; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:16px;line-height:1.5}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-bottom:2px solid var(--line);padding:10px 18px}
+.meta{font-size:14px;color:var(--muted)} .meta b{color:var(--ink)} .meta span{margin:0 6px;color:var(--line)}
+.title{font-size:19px;font-weight:700} .school{font-weight:700;font-size:15px}
+main{max-width:1240px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}
+nav.stations{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+nav.stations button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:7px 11px;font-size:14px;cursor:pointer;min-height:42px}
+nav.stations button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+nav.stations button.done:not(.active){border-color:#9fc9ad;background:var(--ok-soft)}
+nav.stations button .ck{color:var(--ok);font-weight:700;margin-left:4px}
+nav.stations button.active .ck{color:#bfe5cb}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+h1.st{font-size:21px;margin:0 0 4px;color:var(--acc)}
+.sub{font-size:14px;color:var(--muted);margin-bottom:10px}
+.intro{background:var(--soft);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-size:15.5px}
+.situ{font-size:16px;margin:0 0 8px}
+.q{font-weight:700;margin:6px 0 8px;font-size:16.5px}
+.opts{display:grid;gap:8px}
+.opts button{border:2px solid var(--line);background:#fff;border-radius:8px;padding:10px 12px;font-size:15.5px;text-align:left;cursor:pointer;color:var(--ink);min-height:48px}
+.opts button:hover:not(:disabled){border-color:var(--acc)}
+.opts button:disabled{cursor:default}
+.opts button.chosen{border-color:var(--acc);background:var(--soft)}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft)}
+.opts button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.watch{margin-top:10px;font-size:15px;color:var(--right);font-weight:600}
+.fb{margin-top:12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600;font-size:14px}
+.badge.ok{background:var(--ok-soft);color:var(--ok)} .badge.bad{background:var(--bad-soft);color:var(--bad)}
+.expl{background:var(--soft);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:15.5px}
+.expl p{margin:0 0 6px} .expl p:last-child{margin:0}
+.merke{border:2px solid var(--acc);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:15.5px}
+.merke .mh{font-weight:700;color:var(--acc);margin-bottom:4px}
+.merke .heft{font-size:13.5px;color:var(--muted);margin-top:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button.main{border:none;background:var(--acc);color:#fff;border-radius:6px;padding:10px 16px;font-size:15.5px;cursor:pointer;min-height:44px}
+button.plain{border:1px solid #b9c6d2;background:#fff;color:var(--ink);border-radius:6px;padding:9px 14px;font-size:15px;cursor:pointer;min-height:44px}
+.eqline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.eq{font-size:24px;font-weight:600;display:flex;align-items:center;gap:4px}
+.eq svg{margin:0 6px}
+.rxname{font-size:14px;color:var(--muted)}
+.ctx{font-size:14px;color:var(--muted);margin:4px 0 6px}
+canvas{display:block;width:100%}
+#vessel{height:300px}
+@media (min-width:901px){#simCard{position:sticky;top:8px}}
+.note{font-size:13px;color:var(--muted);margin-top:2px}
+.status{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:6px;color:var(--muted)}
+.status b{color:var(--ink)}
+.phase{margin-top:8px;padding:8px 12px;border-radius:6px;background:var(--soft);font-size:15px}
+.chart{height:165px;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:4px}
+.group{margin-bottom:10px} .group-title{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.op{border:1px solid #b9c6d2;background:#fff;color:var(--ink);border-radius:6px;padding:8px 12px;font-size:15px;cursor:pointer;min-height:46px;text-align:left}
+button.op small{display:block;font-size:12px;color:var(--muted)}
+button.op:disabled{opacity:.4;cursor:not-allowed}
+button.op.on{background:var(--soft);border-color:var(--acc)}
+.rx-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.rx-btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:6px;font-size:14px;cursor:pointer;min-height:42px}
+.rx-btn.active{background:var(--acc);border-color:var(--acc);color:#fff}
+#result .h{display:block;color:var(--acc);font-weight:700;margin-bottom:2px}
+#result .ex3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+#result .ex3 div{background:var(--soft);border-radius:6px;padding:8px 12px;font-size:15px}
+.shift{font-weight:700} .shift.R{color:var(--right)} .shift.L{color:var(--left)} .shift.N{color:var(--ink)}
+.mwg .row{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;margin:8px 0;font-size:16px}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px}
+.frac span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.qk{display:inline-block;padding:4px 10px;border-radius:6px;font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(20,30,40,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:20px}
+.modal h3{margin:0 0 6px;font-size:18px} .modal p{margin:0 0 14px}
+.pred-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media (max-width:520px){.pred-btns{grid-template-columns:1fr}}
+.pred-btns button{min-height:64px;border-radius:8px;border:2px solid var(--line);background:#fff;font-size:15px;cursor:pointer;padding:6px}
+.pred-btns .L{color:var(--left)} .pred-btns .R{color:var(--right)}
+.skip{margin-top:10px;text-align:right} .skip button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:14px;cursor:pointer}
+.hidden{display:none!important}
+table.sum{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}
+table.sum td,table.sum th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+table.sum th{color:var(--muted);font-weight:600}
+footer{max-width:1240px;margin:0 auto;padding:4px 14px 24px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="meta"><b>Chemie</b><span>|</span>Jahrgang 12<span>|</span>Tl</div>
+  <div class="title">Chemisches Gleichgewicht – Lernpfad</div>
+  <div class="school">GAK</div>
+</header>
+<main>
+  <nav class="stations" id="nav"></nav>
+  <div class="layout">
+    <section class="card" id="taskCard"></section>
+    <section class="card hidden" id="freeCard">
+      <h1 class="st">Freies Experimentieren</h1>
+      <div class="sub">Wählen Sie eine Reaktion und eine Änderung. Treffen Sie zuerst eine Vorhersage.</div>
+      <div class="rx-bar" id="rxBar"></div>
+      <div id="ops"></div>
+      <div class="btnrow"><button class="plain" id="resetBtn">Zurücksetzen</button></div>
+      <div id="result" class="hidden" style="margin-top:12px"></div>
+    </section>
+    <section class="card" id="simCard">
+      <div class="eqline"><div class="eq" id="eq"></div><div class="rxname" id="rxname"></div></div>
+      <div class="ctx" id="ctx"></div>
+      <canvas id="vessel"></canvas>
+      <div class="note">Alle Teilchen befinden sich in einem Gefäß. Stoßen passende Teilchen zusammen, reagieren sie: <b style="color:#c05621">oranger Ring = Hinreaktion</b>, <b style="color:#2b6cb0">blauer Ring = Rückreaktion</b>. Die Balken zeigen die Reaktionsgeschwindigkeiten.</div>
+      <div class="status" id="status"></div>
+      <div class="phase" id="phase"></div>
+      <div class="legend" id="legC"></div>
+      <canvas class="chart" id="chartC"></canvas>
+      <div class="note">Konzentrationen im Zeitverlauf (Modellwerte)<span id="refNote"></span></div>
+    </section>
+  </div>
+  <section class="card hidden" id="mwgBox" style="margin-top:12px"><div class="mwg" id="mwg"></div></section>
+</main>
+<footer>Modellsimulation mit vereinfachten Modellwerten. Die Seite lädt keine externen Inhalte, setzt keine Cookies und speichert keine Daten.</footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>Erst überlegen: Was passiert?</h3>
+    <p id="predText"></p>
+    <div class="pred-btns">
+      <button class="L" data-p="L">⟵ nach links<br><small>mehr Edukte</small></button>
+      <button data-p="N">keine<br>Verschiebung</button>
+      <button class="R" data-p="R">nach rechts ⟶<br><small>mehr Produkte</small></button>
+    </div>
+    <div class="skip"><button id="predCancel">abbrechen</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   EINSTELLUNG FÜR DIE LEHRKRAFT
+   Massenwirkungsgesetz (Q und K) einblenden:
+   - hier auf true setzen  ODER
+   - an den Link „?mwg=1“ anhängen, z. B. .../le-chatelier.html?mwg=1
+   ===================================================================== */
+const MWG_AKTIV = false;
+const MWG = MWG_AKTIV || /[?&]mwg=1/.test(location.search);
+const RG=8.314, WIN=40, LAMBDA=1.1, CATF=4, ORANGE='#c05621', BLUE='#2b6cb0';
+
+const RX = [
+{
+  id:'r1', name:'Reaktion 1: A + B ⇌ C + D', vessel:'gas', lblL:'Edukte', lblR:'Produkte',
+  ctx:'Ein Teilchen A und ein Teilchen B reagieren zu einem Teilchen C und einem Teilchen D – und umgekehrt. Alle Stoffe sind gasförmig. Links und rechts stehen gleich viele Teilchen (2 : 2).',
+  dH:-30, dHtext:'Die Hinreaktion ist exotherm', Ea:30,
+  T0:25, Tstep:25, Tmin:0, Tmax:100, cat:'Katalysator',
+  sp:[
+    {t:'A', h:'A', side:'L', nu:1, ph:'g', col:'#2b6cb0', c:0.40},
+    {t:'B', h:'B', side:'L', nu:1, ph:'g', col:'#8dbbe8', c:0.40},
+    {t:'C', h:'C', side:'R', nu:1, ph:'g', col:'#c05621', c:0.60},
+    {t:'D', h:'D', side:'R', nu:1, ph:'g', col:'#f2a65a', c:0.60}
+  ],
+  obs:{}
+},
+{
+  id:'r2', name:'Reaktion 2: A + B ⇌ C', vessel:'gas', lblL:'Edukte', lblR:'Produkte',
+  ctx:'Ein Teilchen A und ein Teilchen B verbinden sich zu einem Teilchen C – und C zerfällt wieder in A und B. Alle Stoffe sind gasförmig. Aus zwei Teilchen wird eines (2 : 1).',
+  dH:-40, dHtext:'Die Hinreaktion ist exotherm', Ea:30,
+  T0:25, Tstep:25, Tmin:0, Tmax:100, cat:'Katalysator',
+  sp:[
+    {t:'A', h:'A', side:'L', nu:1, ph:'g', col:'#2b6cb0', c:0.45},
+    {t:'B', h:'B', side:'L', nu:1, ph:'g', col:'#8dbbe8', c:0.45},
+    {t:'C', h:'C', side:'R', nu:1, ph:'g', col:'#c05621', c:0.80}
+  ],
+  obs:{}
+},
+{
+  id:'r3', name:'Reaktion 3: A ⇌ B + C', vessel:'gas', lblL:'Edukte', lblR:'Produkte',
+  ctx:'Ein Teilchen A zerfällt in ein Teilchen B und ein Teilchen C – und B und C verbinden sich wieder zu A. Alle Stoffe sind gasförmig. Aus einem Teilchen werden zwei (1 : 2).',
+  dH:40, dHtext:'Die Hinreaktion ist endotherm', Ea:30,
+  T0:25, Tstep:25, Tmin:0, Tmax:100, cat:'Katalysator',
+  sp:[
+    {t:'A', h:'A', side:'L', nu:1, ph:'g', col:'#2b6cb0', c:0.60},
+    {t:'B', h:'B', side:'R', nu:1, ph:'g', col:'#c05621', c:0.55},
+    {t:'C', h:'C', side:'R', nu:1, ph:'g', col:'#f2a65a', c:0.55}
+  ],
+  obs:{}
+}
+];
+
+
+let rx, st, mode='station', curS=0, curE=0;
+const done=new Set();
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtSig=x=>{ const a=Math.abs(x), d=a>=100?0:a>=10?1:a>=1?2:a>=0.1?3:a>=0.01?4:5; return fmt(x,d); };
+const DIR={R:'nach rechts – es entstehen mehr Produkte',L:'nach links – es entstehen mehr Edukte',N:'keine Verschiebung'};
+const DIRS={R:'nach rechts',L:'nach links',N:'keine Verschiebung'};
+
+function Kof(T){ return st.K0*Math.exp(-rx.dH*1000/RG*(1/(T+273.15)-1/(rx.T0+273.15))); }
+function rates(c){
+  const x=1/(st.T+273.15)-1/(rx.T0+273.15), K=Kof(st.T);
+  const kf=st.kf0*Math.exp(-rx.Ea*1000/RG*x)*(st.cat?CATF:1), kr=kf/K;
+  let vf=kf, vr=kr; rx.sp.forEach((s,i)=>{ const p=Math.pow(Math.max(c[i],0),s.nu); if(s.side==='L') vf*=p; else vr*=p; });
+  return {vf,vr,K};
+}
+function Qof(c){ let n=1,d=1; rx.sp.forEach((s,i)=>{ const p=Math.pow(Math.max(c[i],1e-12),s.nu); if(s.side==='R') n*=p; else d*=p; }); return n/d; }
+function phaseVol(s){ return rx.vessel==='twophase'?(s.ph==='g'?st.V:1):1; }
+function deriv(y){ const c=y.slice(0,rx.sp.length), {vf,vr}=rates(c), net=vf-vr; const d=rx.sp.map(s=>(s.side==='L'?-1:1)*s.nu*net/phaseVol(s)); d.push(net); return d; }
+function step(dt){
+  const y=st.c.concat([st.xi]);
+  const k1=deriv(y), k2=deriv(y.map((v,i)=>v+dt/2*k1[i])), k3=deriv(y.map((v,i)=>v+dt/2*k2[i])), k4=deriv(y.map((v,i)=>v+dt*k3[i]));
+  const n=y.map((v,i)=>v+dt/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+  st.c=n.slice(0,rx.sp.length).map(v=>Math.max(v,1e-9)); st.xi=n[rx.sp.length]; st.t+=dt;
+}
+function pushHist(){ st.hist.push({t:st.t,c:st.c.slice()}); while(st.hist.length&&st.hist[0].t<st.t-WIN-2) st.hist.shift(); }
+function imbalance(){ const r=rates(st.c); return Math.abs(r.vf-r.vr)/Math.max(r.vf,r.vr,1e-12); }
+
+function initReaction(id){
+  rx=RX.find(r=>r.id===id);
+  let num=1,den=1,sumInv=0,prodL=1;
+  rx.sp.forEach(s=>{ const p=Math.pow(s.c,s.nu); if(s.side==='R') num*=p; else {den*=p; prodL*=p;} sumInv+=s.nu*s.nu/s.c; });
+  const c=rx.sp.map(s=>s.c), total=c.reduce((a,b)=>a+b,0);
+  st={ c, xi:0, t:0, T:rx.T0, V:1, cat:false, K0:num/den, kf0:(LAMBDA/sumInv)/prodL, hist:[], events:[], busy:false, ev:null,
+       paused:false, hold:false, scale:total/c.length, pScale:22/total, sampleT:0, n:0, yC:null, parts:null, anims:[], rings:[], accF:0, accR:0, refLines:null, onSettle:null };
+  renderSimHeader(); pushHist();
+}
+// Start nur mit Edukten (L) oder nur mit Produkten (R) – gleiche Atombilanz wie im Gleichgewicht
+function startFrom(side){
+  const eq=rx.sp.map(s=>s.c); let xi;
+  if(side==='L') xi=Math.min(...rx.sp.filter(s=>s.side==='R').map(s=>s.c/s.nu));
+  else xi=-Math.min(...rx.sp.filter(s=>s.side==='L').map(s=>s.c/s.nu));
+  st.c=rx.sp.map((s,i)=>Math.max(1e-9, eq[i]+(s.side==='L'?1:-1)*s.nu*xi));
+  st.parts=null; st.hist=[]; pushHist();
+}
+/* ---------- Störungen ---------- */
+const names=side=>rx.sp.filter(s=>s.side===side).map(s=>s.t).join(side==='L'&&rx.sp.filter(s=>s.side===side).length>1?' und ':' und ');
+function gasCount(side){ return rx.sp.filter(s=>s.side===side&&s.ph==='g').reduce((a,s)=>a+s.nu,0); }
+function opLabel(op){
+  switch(op.type){
+    case 'add': return `Die Konzentration der ${op.side==='L'?'Edukte':'Produkte'} (${names(op.side)}) wird erhöht`;
+    case 'remove': return `Die Konzentration der ${op.side==='L'?'Edukte':'Produkte'} (${names(op.side)}) wird verringert`;
+    case 'p': return op.dir==='up'?'Der Druck wird erhöht (Volumen halbiert)':'Der Druck wird verringert (Volumen verdoppelt)';
+    case 'T': return op.dir==='up'?`Die Temperatur wird erhöht (${st.T} °C → ${st.T+rx.Tstep} °C)`:`Die Temperatur wird gesenkt (${st.T} °C → ${st.T-rx.Tstep} °C)`;
+    case 'cat': return st.cat?'Der Katalysator wird entfernt':'Ein Katalysator wird zugegeben';
+  }
+}
+function applyCore(op){
+  const pre=rates(st.c), Kpre=Kof(st.T), label0=opLabel(op);
+  if(op.type==='add'){ rx.sp.forEach((s,i)=>{ if(s.side===op.side) st.c[i]+=0.5*s.c; }); }
+  else if(op.type==='remove'){ rx.sp.forEach((s,i)=>{ if(s.side===op.side) st.c[i]*=0.5; }); }
+  else if(op.type==='p'){ const f=op.dir==='up'?2:0.5; rx.sp.forEach((s,i)=>{ if(s.ph==='g') st.c[i]*=f; }); st.V/=f; }
+  else if(op.type==='T'){ st.T+=op.dir==='up'?rx.Tstep:-rx.Tstep; }
+  else if(op.type==='cat'){ st.cat=!st.cat; }
+  if(op.type==='add'||op.type==='remove') st.resyncNow=true;
+  const post=rates(st.c);
+  st.n++; st.events.push({t:st.t,n:st.n});
+  st.ev={op,label:label0,n:st.n,t0:st.t,xi0:st.xi,pre,post,Kpre,Kpost:Kof(st.T),Qpost:Qof(st.c)};
+  st.busy=true; pushHist();
+}
+function expectedDir(op){
+  if(op.type==='add') return op.side==='L'?'R':'L';
+  if(op.type==='remove') return op.side==='L'?'L':'R';
+  if(op.type==='p'){ const dn=gasCount('R')-gasCount('L'); if(dn===0) return 'N'; const up=dn<0?'R':'L'; return op.dir==='up'?up:(up==='R'?'L':'R'); }
+  if(op.type==='T'){ if(Math.abs(rx.dH)<1) return 'N'; const up=rx.dH<0?'L':'R'; return op.dir==='up'?up:(up==='R'?'L':'R'); }
+  return 'N';
+}
+function explain(ev,dir){
+  const op=ev.op, res={};
+  const sideWord=s=>s==='L'?'Edukte':'Produkte';
+  const shiftWord = dir==='N'?'Die Lage des Gleichgewichts ändert sich nicht.':`Das Gleichgewicht verschiebt sich ${DIRS[dir]}.`;
+  const faster = ev.post.vf>ev.post.vr*1.005?'Hinreaktion':(ev.post.vr>ev.post.vf*1.005?'Rückreaktion':null);
+  res.part = faster ? `Direkt nach der Änderung läuft die <b>${faster}</b> schneller ab (Balken!). Sie läuft so lange schneller, bis beide Reaktionen wieder gleich schnell sind – dann liegt ein neues Gleichgewicht vor.` : 'Hin- und Rückreaktion bleiben gleich schnell – das Gleichgewicht bleibt bestehen.';
+  if(op.type==='add'||op.type==='remove'){
+    const up=op.type==='add';
+    res.what=`Die ${sideWord(op.side)} wurden ${up?'zugegeben':'entzogen'}. ${shiftWord}`;
+    res.why=`Das System wirkt der Änderung entgegen: ${up?`Die zugegebenen ${sideWord(op.side)} werden teilweise wieder verbraucht.`:`Die entzogenen ${sideWord(op.side)} werden teilweise nachgebildet.`}`;
+    res.part = `${up?'Mehr':'Weniger'} ${sideWord(op.side)}-Teilchen → ${up?'mehr':'weniger'} wirksame Stöße der ${op.side==='L'?'Hinreaktion':'Rückreaktion'}. ` + res.part;
+  } else if(op.type==='p'){
+    const up=op.dir==='up', gL=gasCount('L'), gR=gasCount('R');
+    res.what=`Das Volumen wurde ${up?'verkleinert':'vergrößert'}, dadurch ${up?'steigen':'sinken'} alle Gaskonzentrationen. ${shiftWord}`;
+    if(gL===gR) res.why=`Links und rechts stehen gleich viele Gasteilchen (${gL} : ${gR}). Eine Verschiebung würde den Druck nicht verändern.`;
+    else res.why=`Das System wirkt der Änderung entgegen: Die Seite mit ${up?'weniger':'mehr'} Gasteilchen wird bevorzugt (links ${gL}, rechts ${gR} Gasteilchen pro Formelumsatz) – so ${up?'sinkt':'steigt'} der Druck wieder etwas.`;
+  } else if(op.type==='T'){
+    const up=op.dir==='up', exo=rx.dH<0;
+    res.what=`Die Temperatur wurde ${up?'erhöht':'gesenkt'}. ${shiftWord}`;
+    res.why=`Die Hinreaktion ist ${exo?'exotherm':'endotherm'}, die Rückreaktion ${exo?'endotherm':'exotherm'}. Das System wirkt der Änderung entgegen: Beim ${up?'Erwärmen':'Abkühlen'} wird die ${up?'endotherme (Wärme aufnehmende)':'exotherme (Wärme abgebende)'} Reaktion bevorzugt.`;
+    res.part=`Beide Reaktionen werden ${up?'schneller':'langsamer'}, die endotherme aber stärker. `+res.part;
+  } else if(op.type==='cat'){
+    res.what=`${st.cat?'Ein Katalysator wurde zugegeben':'Der Katalysator wurde entfernt'}. ${shiftWord}`;
+    res.why='Ein Katalysator beschleunigt Hin- und Rückreaktion gleich stark. Er verändert die Lage nicht – das Gleichgewicht stellt sich nur schneller ein.';
+    res.part='Es kommt in beide Richtungen gleich viel häufiger (bzw. seltener) zu Reaktionen. Die Teilchenzahlen bleiben gleich.';
+  }
+  const ob=rx.obs&&rx.obs[op.type==='cat'?'cat':(op.type==='p'||op.type==='T')?`${op.type}:${op.dir}`:`${op.type}:${op.side}`];
+  if(ob) res.what+=' '+ob;
+  if(MWG){ const Q=ev.Qpost,K=ev.Kpost, rel=Math.abs(Q/K-1)<0.005?'Q = K':(Q<K?'Q &lt; K':'Q &gt; K');
+    res.mwg=`Direkt nach der Änderung: Q = ${fmtSig(Q)}, K = ${fmtSig(K)}${Math.abs(ev.Kpost/ev.Kpre-1)>0.005?' (K hat sich durch die Temperatur verändert)':' (K bleibt gleich)'} → ${rel}. ${rel==='Q = K'?'Kein Ungleichgewicht.':(Q<K?'Die Hinreaktion überwiegt, bis Q = K.':'Die Rückreaktion überwiegt, bis Q = K.')}`; }
+  return res;
+}
+
+function checkSettled(){
+  const ev=st.ev; if(!ev) return;
+  const el=st.t-ev.t0;
+  if((el>(ev.minT||1.2)&&imbalance()<0.008)||el>15){ st.busy=false; st.ev=null; if(st.onSettle){ const f=st.onSettle; st.onSettle=null; f(ev); } }
+}
+
+/* ===================== LERNPFAD ===================== */
+const LNR=[['L','Das Gleichgewicht verschiebt sich nach links (mehr Edukte).'],['N','Das Gleichgewicht verschiebt sich nicht.'],['R','Das Gleichgewicht verschiebt sich nach rechts (mehr Produkte).']];
+function harp(side){ const top=side==='L'?[22,52]:[6,68], bot=side==='R'?[22,52]:[6,68];
+  return `<svg width="74" height="30" viewBox="0 0 74 30" style="vertical-align:middle"><g stroke="#17324d" stroke-width="3" fill="none" stroke-linecap="round"><line x1="${top[0]}" y1="11" x2="${top[1]}" y2="11"/><line x1="${top[1]-8}" y1="4" x2="${top[1]}" y2="11"/><line x1="${bot[0]}" y1="19" x2="${bot[1]}" y2="19"/><line x1="${bot[0]}" y1="19" x2="${bot[0]+8}" y2="26"/></g></svg>`; }
+
+const STATIONS=[
+{ nav:'Gleichgewicht', title:'Station 1: Was ist ein chemisches Gleichgewicht?',
+  intro:'Viele Reaktionen können in beide Richtungen ablaufen. Bei Reaktion 1 reagieren A und B zu C und D (<b>Hinreaktion</b>). C und D können aber auch wieder zu A und B reagieren (<b>Rückreaktion</b>). Damit zwei Teilchen reagieren, müssen sie zusammenstoßen.',
+  exps:[{ rx:'r1', setup:'L', showEq:false,
+    situ:'Im Gefäß befinden sich zu Beginn <b>nur Teilchen A und B</b>. Das Gefäß ist verschlossen.',
+    q:'Was passiert, wenn man das Gefäß sich selbst überlässt?',
+    opts:[['a','A und B reagieren vollständig zu C und D.'],['b','Es entstehen C und D. Irgendwann ändern sich die Teilchenzahlen nicht mehr, obwohl weiterhin Teilchen reagieren.'],['c','Es entstehen C und D. Irgendwann kommt die Reaktion zum Stillstand.']], correct:'b',
+    explain:'<p>Zu Beginn gibt es nur A und B – also ist nur die <b>Hinreaktion</b> möglich (oranger Balken).</p><p>Mit der Zeit werden A und B weniger: Es gibt weniger Zusammenstöße, die Hinreaktion wird <b>langsamer</b>. Gleichzeitig entstehen C und D: Die Rückreaktion setzt ein und wird <b>schneller</b>.</p><p>Sobald beide Reaktionen <b>gleich schnell</b> ablaufen, ändern sich die Teilchenzahlen nicht mehr. Die Reaktion steht aber nicht still: Die Ringe zeigen, dass weiterhin Teilchen in beide Richtungen reagieren.</p>' }],
+  merke:'<b>Chemisches Gleichgewicht:</b> Hin- und Rückreaktion laufen gleich schnell ab: v(Hin) = v(Rück). Die Konzentrationen bleiben dann konstant – sie sind aber meist <b>nicht gleich groß</b>. Das Gleichgewicht ist <b>dynamisch</b>: Es reagieren ständig Teilchen in beide Richtungen. Ein Gleichgewicht stellt sich nur in einem <b>geschlossenen System</b> ein.' },
+
+{ nav:'Beide Seiten', title:'Station 2: Von beiden Seiten zum Gleichgewicht',
+  intro:'In Station 1 haben Sie mit A und B begonnen. Jetzt wird es umgekehrt versucht.',
+  exps:[{ rx:'r1', setup:'R', showEq:true,
+    situ:'Im Gefäß befinden sich zu Beginn <b>nur Teilchen C und D</b>. Die gestrichelten Linien im Diagramm zeigen die Konzentrationen aus Station 1.',
+    q:'Was passiert jetzt?',
+    opts:[['a','Nichts – C und D sind ja schon die Produkte.'],['b','Es stellt sich derselbe Gleichgewichtszustand ein wie in Station 1.'],['c','Es entstehen A und B, bis von allen Teilchen gleich viele vorliegen.']], correct:'b',
+    explain:'<p>Zu Beginn ist nur die <b>Rückreaktion</b> möglich (blauer Balken). Sie wird mit der Zeit langsamer, die Hinreaktion schneller – bis beide gleich schnell sind.</p><p>Am Ende liegen dieselben Konzentrationen vor wie in Station 1 (die Kurven treffen die gestrichelten Linien). Das Gleichgewicht wird also <b>von beiden Seiten</b> erreicht.</p><p>Welche Reaktion am Anfang schneller ist, hängt nur davon ab, womit man startet – nicht von der Reaktion selbst.</p>' }],
+  merke:'Ein chemisches Gleichgewicht kann <b>von beiden Seiten</b> erreicht werden. Vor dem Gleichgewicht ist die Reaktion schneller, deren Ausgangsstoffe im Überschuss vorliegen. Im Gleichgewicht gilt immer v(Hin) = v(Rück).' },
+
+{ nav:'Lage', title:'Station 3: Die Lage des Gleichgewichts',
+  intro:'Schauen Sie sich das Gleichgewicht von Reaktion 1 genau an: die Teilchenzahlen unter dem Gefäß und die beiden Balken.',
+  exps:[{ rx:'r1', setup:null, wait:true,
+    situ:'Im Gleichgewicht liegen <b>mehr C und D</b> vor als A und B.',
+    q:'Welche Aussage stimmt?',
+    opts:[['a','Die Hinreaktion läuft schneller ab als die Rückreaktion – deshalb gibt es mehr C und D.'],['b','Hin- und Rückreaktion laufen gleich schnell ab.'],['c','Die Rückreaktion läuft schneller ab als die Hinreaktion.']], correct:'b',
+    explain:'<p>Im Gleichgewicht gilt <b>immer</b> v(Hin) = v(Rück) – das zeigen die gleich langen Balken.</p><p>Dass mehr C und D vorliegen, beschreibt die <b>Lage</b> des Gleichgewichts: Es liegt auf der Seite der Produkte („rechts“).</p><p>Warum trotzdem gleich schnell? Nicht jeder Zusammenstoß führt zu einer Reaktion. Bei dieser Reaktion führt ein Stoß von A und B eher zur Reaktion als ein Stoß von C und D. Dafür gibt es mehr C und D, die zusammenstoßen können – beides gleicht sich genau aus.</p>' }],
+  merke:'Die <b>Lage des Gleichgewichts</b> gibt an, auf welcher Seite im Gleichgewicht mehr Stoff vorliegt. Im Gleichgewichtspfeil zeigt der <b>längere Pfeil</b> zur bevorzugten Seite:<br><span style="font-size:20px">A + B '+harp('R')+' C + D</span> &nbsp;bedeutet: Das Gleichgewicht liegt rechts.<br>Der längere Pfeil bedeutet <b>nicht</b>, dass diese Reaktion schneller abläuft.' },
+
+{ nav:'Konzentration', title:'Station 4: Konzentration ändern',
+  intro:'Ab jetzt wird ein Gleichgewicht gezielt <b>gestört</b>. Eine solche Änderung nennt man <b>Zwang</b>. Überlegen Sie jedes Mal zuerst, wie das Gleichgewicht reagiert – dann beobachten Sie.',
+  exps:[{ rx:'r1', op:{type:'add',side:'L'},
+    situ:'Reaktion 1 befindet sich im Gleichgewicht. Es werden <b>zusätzlich A und B</b> in das Gefäß gegeben.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Mehr A- und B-Teilchen → mehr Zusammenstöße von A und B → die <b>Hinreaktion wird schneller</b> (oranger Balken länger).</p><p>Es entstehen mehr C und D, bis beide Reaktionen wieder gleich schnell sind. Das neue Gleichgewicht liegt <b>weiter rechts</b>.</p><p>Achtung: Ein Teil der zugegebenen A und B wird verbraucht – aber nicht alles. Im neuen Gleichgewicht sind trotzdem mehr A und B vorhanden als vorher (Diagramm!).</p>' },
+   { rx:'r1', op:{type:'remove',side:'R'},
+    situ:'Reaktion 1 befindet sich im Gleichgewicht. Jetzt werden <b>C und D aus dem Gefäß entfernt</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Weniger C und D → weniger Zusammenstöße von C und D → die <b>Rückreaktion wird langsamer</b>.</p><p>Die Hinreaktion überwiegt, C und D werden <b>nachgebildet</b>. Das Gleichgewicht verschiebt sich nach rechts.</p><p>Das nutzt man in der Technik: Wird ein Produkt ständig entfernt, entsteht immer weiter neues Produkt.</p>' }],
+  merke:'Wird die Konzentration eines Stoffes <b>erhöht</b>, verschiebt sich das Gleichgewicht so, dass dieser Stoff <b>verbraucht</b> wird. Wird ein Stoff <b>entzogen</b>, verschiebt sich das Gleichgewicht so, dass er <b>nachgebildet</b> wird.' },
+
+{ nav:'Temperatur', title:'Station 5: Temperatur ändern',
+  intro:'Eine Reaktion ist entweder <b>exotherm</b> (gibt Wärme ab) oder <b>endotherm</b> (nimmt Wärme auf). Ist die Hinreaktion exotherm, dann ist die Rückreaktion endotherm – und umgekehrt.',
+  exps:[{ rx:'r1', op:{type:'T',dir:'up'},
+    situ:'Reaktion 1: Die <b>Hinreaktion ist exotherm</b>, die Rückreaktion endotherm. Die <b>Temperatur wird erhöht</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Bei höherer Temperatur werden <b>beide</b> Reaktionen schneller. Die <b>endotherme</b> Rückreaktion wird aber stärker beschleunigt (sie hat die höhere Aktivierungsenergie). Deshalb überwiegt zunächst die Rückreaktion: Das Gleichgewicht verschiebt sich <b>nach links</b>.</p><p>Als Merkhilfe: Die zugeführte Wärme wird von der endothermen Reaktion „verbraucht“.</p>' },
+   { rx:'r3', op:{type:'T',dir:'up'},
+    situ:'Jetzt Reaktion 3: A ⇌ B + C. Hier ist die <b>Hinreaktion endotherm</b>. Die <b>Temperatur wird erhöht</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Jetzt ist die <b>Hinreaktion</b> endotherm – sie wird beim Erwärmen stärker beschleunigt. Das Gleichgewicht verschiebt sich <b>nach rechts</b>.</p><p>Entscheidend ist also nicht „links“ oder „rechts“, sondern welche Richtung endotherm ist.</p>' }],
+  merke:'<b>Temperaturerhöhung</b> begünstigt die <b>endotherme</b> Reaktion, <b>Temperatursenkung</b> die <b>exotherme</b> Reaktion. Bei jeder Temperatur stellt sich eine eigene Lage des Gleichgewichts ein.' },
+
+{ nav:'Druck', title:'Station 6: Druck ändern',
+  intro:'Alle Stoffe sind hier Gase. Der Druck eines Gases entsteht durch die Stöße der Teilchen gegen die Gefäßwand: <b>Je mehr Teilchen, desto höher der Druck.</b> Bei einer Reaktion bleiben die Atome erhalten, die <b>Anzahl der Teilchen</b> (Moleküle) kann sich aber ändern: Bei A + B → C werden aus zwei Teilchen eines.',
+  exps:[{ rx:'r2', op:{type:'p',dir:'up'},
+    situ:'Reaktion 2: A + B ⇌ C – aus <b>2 Teilchen wird 1</b>. Das Volumen wird halbiert, der <b>Druck steigt</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Im kleineren Volumen stoßen die Teilchen häufiger zusammen. Für die Hinreaktion müssen <b>zwei</b> Teilchen (A und B) zusammentreffen – sie wird stärker beschleunigt als der Zerfall von C.</p><p>Das Gleichgewicht verschiebt sich <b>nach rechts</b>, zur Seite mit <b>weniger Teilchen</b>. Dadurch sinkt der Druck wieder etwas.</p>' },
+   { rx:'r1', op:{type:'p',dir:'up'},
+    situ:'Reaktion 1: A + B ⇌ C + D – links und rechts jeweils <b>2 Teilchen</b>. Der <b>Druck wird erhöht</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Links und rechts stehen <b>gleich viele Teilchen</b>. Eine Verschiebung würde die Teilchenzahl – und damit den Druck – nicht verändern.</p><p>Hin- und Rückreaktion werden gleich stark beschleunigt (gleich lange Balken): <b>keine Verschiebung</b>.</p>' },
+   { rx:'r3', op:{type:'p',dir:'up'},
+    situ:'Reaktion 3: A ⇌ B + C – aus <b>1 Teilchen werden 2</b>. Der <b>Druck wird erhöht</b>.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Jetzt stehen links weniger Teilchen (1) als rechts (2). Bei Druckerhöhung wird die Seite mit weniger Teilchen bevorzugt: Das Gleichgewicht verschiebt sich <b>nach links</b>.</p>' }],
+  merke:'<b>Druckerhöhung</b> verschiebt das Gleichgewicht zur Seite mit <b>weniger Gasteilchen</b>, Druckverringerung zur Seite mit mehr Gasteilchen. Stehen auf beiden Seiten gleich viele Gasteilchen, hat der Druck <b>keinen Einfluss</b>. Gezählt werden Teilchen (Moleküle), nicht Atome.' },
+
+{ nav:'Katalysator', title:'Station 7: Katalysator',
+  intro:'Aus der Kinetik wissen Sie: Ein Katalysator senkt die Aktivierungsenergie und beschleunigt eine Reaktion.',
+  exps:[{ rx:'r2', op:{type:'cat'},
+    situ:'Reaktion 2 befindet sich im Gleichgewicht. Es wird ein <b>Katalysator</b> zugegeben.',
+    q:'Wie reagiert das Gleichgewicht?', lnr:true,
+    explain:'<p>Der Katalysator senkt die Aktivierungsenergie für Hin- <b>und</b> Rückreaktion. Beide Balken werden gleich stark länger, die Teilchenzahlen ändern sich nicht.</p><p>Der Katalysator verändert also <b>nicht die Lage</b> des Gleichgewichts.</p>' },
+   { rx:'r2', pre:[{type:'cat'}], op:{type:'p',dir:'up'},
+    situ:'Mit Katalysator wird bei Reaktion 2 jetzt der <b>Druck erhöht</b> – wie in Station 6.',
+    q:'Was ist anders als ohne Katalysator?',
+    opts:[['a','Das Gleichgewicht verschiebt sich stärker nach rechts.'],['b','Die Verschiebung ist gleich, aber das neue Gleichgewicht stellt sich schneller ein.'],['c','Mit Katalysator gibt es keine Verschiebung mehr.']], correct:'b',
+    explain:'<p>Die Verschiebung ist dieselbe wie ohne Katalysator – das neue Gleichgewicht wird aber <b>schneller erreicht</b>.</p><p>Genau dafür setzt man Katalysatoren in der Technik ein: Sie bringen keine höhere Ausbeute, sparen aber Zeit.</p>' }],
+  merke:'Ein <b>Katalysator</b> beschleunigt Hin- und Rückreaktion gleich stark. Er verändert die <b>Lage</b> des Gleichgewichts <b>nicht</b>, das Gleichgewicht stellt sich nur <b>schneller</b> ein.' },
+
+{ nav:'Le Chatelier', title:'Station 8: Eine Regel für alles',
+  intro:'Schauen Sie sich Ihre Ergebnisse aus den Stationen 4 bis 7 noch einmal an:<table class="sum"><tr><th>Zwang</th><th>Reaktion des Systems</th></tr><tr><td>Stoff zugeben</td><td>Stoff wird teilweise verbraucht</td></tr><tr><td>Stoff entziehen</td><td>Stoff wird teilweise nachgebildet</td></tr><tr><td>Temperatur erhöhen</td><td>endotherme Reaktion (nimmt Wärme auf) wird begünstigt</td></tr><tr><td>Druck erhöhen</td><td>Seite mit weniger Teilchen wird begünstigt (Druck sinkt wieder etwas)</td></tr><tr><td>Katalysator</td><td>keine Verschiebung</td></tr></table>',
+  exps:[{ rx:'r1', setup:null, nosim:true,
+    situ:'Alle Ergebnisse folgen einer gemeinsamen Regel.',
+    q:'Welche Formulierung beschreibt die Regel am besten?',
+    opts:[['a','Das Gleichgewicht verschiebt sich bei jeder Änderung nach rechts.'],['b','Das Gleichgewicht verschiebt sich so, dass es der Änderung entgegenwirkt – die Änderung wird teilweise ausgeglichen.'],['c','Das Gleichgewicht verschiebt sich immer zur Seite mit weniger Teilchen.']], correct:'b',
+    explain:'<p>In jedem Fall „weicht“ das System dem Zwang aus: Zugegebene Stoffe werden verbraucht, entzogene nachgebildet, zugeführte Wärme wird aufgenommen, erhöhter Druck wird verringert.</p><p>Der Zwang wird dabei <b>verringert, aber nicht aufgehoben</b>: Nach Zugabe von A und B sind im neuen Gleichgewicht trotzdem mehr A und B vorhanden als vorher.</p>' }],
+  merke:'<b>Prinzip von Le Chatelier</b> (Prinzip vom kleinsten Zwang): Übt man auf ein System im chemischen Gleichgewicht einen Zwang aus (Änderung von Konzentration, Druck oder Temperatur), verschiebt sich das Gleichgewicht so, dass der Zwang verringert wird.<br>Ein Katalysator ist kein Zwang – er verändert die Lage nicht.' },
+
+{ nav:'Anwenden', title:'Station 9: Anwenden – möglichst viel Produkt',
+  intro:'Ein Unternehmen stellt einen Stoff C nach Reaktion 2 her: <b>A + B ⇌ C</b>. Die Hinreaktion ist <b>exotherm</b>, alle Stoffe sind gasförmig. Es soll <b>möglichst viel C</b> entstehen.',
+  exps:[
+   { rx:'r2', nosim:true, situ:'Frage 1 von 4: Druck', q:'Welcher Druck ist günstig?',
+     opts:[['a','möglichst hoher Druck'],['b','möglichst niedriger Druck'],['c','Der Druck spielt keine Rolle.']], correct:'a',
+     explain:'<p>Links 2 Teilchen, rechts 1 Teilchen: Hoher Druck verschiebt das Gleichgewicht zur Seite mit weniger Teilchen – also zu C.</p>' },
+   { rx:'r2', nosim:true, situ:'Frage 2 von 4: Temperatur', q:'Welche Temperatur ist für die Menge an C günstig?',
+     opts:[['a','möglichst hohe Temperatur'],['b','möglichst niedrige Temperatur'],['c','Die Temperatur spielt keine Rolle.']], correct:'b',
+     explain:'<p>Die Hinreaktion ist exotherm – sie wird bei niedriger Temperatur begünstigt. <b>Aber:</b> Bei sehr niedriger Temperatur laufen alle Reaktionen extrem langsam ab. In der Praxis wählt man deshalb einen <b>Kompromiss</b> zwischen Ausbeute und Geschwindigkeit.</p>' },
+   { rx:'r2', nosim:true, situ:'Frage 3 von 4: Produkt entfernen', q:'Lohnt es sich, C laufend aus dem Reaktor zu entfernen?',
+     opts:[['a','Ja – dann wird ständig neues C nachgebildet.'],['b','Nein – dann verschiebt sich das Gleichgewicht nach links.'],['c','Das hat keinen Einfluss.']], correct:'a',
+     explain:'<p>Wird C entzogen, verschiebt sich das Gleichgewicht nach rechts: Es bildet sich immer wieder neues C.</p>' },
+   { rx:'r2', nosim:true, situ:'Frage 4 von 4: Katalysator', q:'Wozu setzt das Unternehmen einen Katalysator ein?',
+     opts:[['a','Damit mehr C im Gleichgewicht entsteht.'],['b','Damit sich das Gleichgewicht schneller einstellt – das gleicht die niedrige Temperatur teilweise aus.'],['c','Ein Katalysator wäre hier sinnlos.']], correct:'b',
+     explain:'<p>Der Katalysator ändert die Lage nicht, beschleunigt aber die Einstellung. So kann man bei einer niedrigeren Temperatur arbeiten und trotzdem schnell genug produzieren.</p><p>Genau so arbeitet die Industrie zum Beispiel bei der Herstellung von Ammoniak für Dünger. Das schauen wir uns nach den Ferien genauer an.</p>' }],
+  merke:'Für eine hohe Ausbeute nutzt man das Prinzip von Le Chatelier: passende Druck- und Temperaturbedingungen wählen, Produkte entfernen – und mit einem Katalysator dafür sorgen, dass es schnell genug geht.' }
+];
+
+function renderNav(){
+  const nav=$('nav'); nav.innerHTML='';
+  STATIONS.forEach((S,i)=>{ const b=document.createElement('button'); b.innerHTML=`${i+1} ${S.nav}${done.has(i)?'<span class="ck">✓</span>':''}`;
+    b.className=(mode==='station'&&curS===i?'active ':'')+(done.has(i)?'done':''); b.onclick=()=>gotoStation(i,0); nav.appendChild(b); });
+  const f=document.createElement('button'); f.textContent='Freies Experimentieren'; f.className=mode==='free'?'active':''; f.onclick=gotoFree; nav.appendChild(f);
+}
+function gotoStation(i,j){
+  mode='station'; curS=i; curE=j||0;
+  $('taskCard').classList.remove('hidden'); $('freeCard').classList.add('hidden');
+  loadExp(); renderNav(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function loadExp(){
+  const S=STATIONS[curS], E=S.exps[curE];
+  initReaction(E.rx);
+  (E.pre||[]).forEach(op=>{ if(op.type==='cat') st.cat=true; });
+  if(E.setup){ startFrom(E.setup); st.hold=true; }
+  st.refLines = E.showEq ? rx.sp.map(s=>({col:s.col,v:s.c})) : null;
+  $('refNote').textContent = E.showEq ? ' – gestrichelt: Gleichgewicht aus Station 1' : '';
+  let opts=E.opts, correct=E.correct;
+  if(E.lnr){ opts=LNR; correct=expectedDir(E.op); }
+  E._opts=opts; E._correct=correct;
+  let h=`<h1 class="st">${S.title}</h1><div class="sub">${S.exps.length>1?`Versuch ${curE+1} von ${S.exps.length}`:''}</div>`;
+  if(curE===0) h+=`<div class="intro">${S.intro}</div>`;
+  h+=`<p class="situ">${E.situ}</p><p class="q">${E.q}</p><div class="opts" id="opts">`+opts.map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('')+`</div>`;
+  h+=`<div class="watch hidden" id="watch">Beobachten Sie jetzt das Teilchenmodell und die Balken …</div><div class="fb" id="fb"></div>`;
+  $('taskCard').innerHTML=h;
+  $('opts').querySelectorAll('button').forEach(b=>b.onclick=()=>answer(b.dataset.k));
+}
+function answer(k){
+  const S=STATIONS[curS], E=S.exps[curE];
+  const bs=$('opts').querySelectorAll('button'); bs.forEach(b=>{ b.disabled=true; if(b.dataset.k===k) b.classList.add('chosen'); });
+  const finish=()=>showFeedback(k);
+  if(E.nosim){ finish(); return; }
+  $('watch').classList.remove('hidden');
+  if(E.setup){ st.hold=false; st.busy=true; st.ev={t0:st.t,xi0:st.xi,minT:2}; st.n++; st.events.push({t:st.t,n:st.n}); }
+  else if(E.op){ applyCore(E.op); }
+  else { st.busy=true; st.ev={t0:st.t,minT:3}; }
+  st.onSettle=finish;
+  try{ const r=$('vessel').getBoundingClientRect(); if(r.top<0||r.bottom>window.innerHeight) $('vessel').scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+}
+function showFeedback(k){
+  const S=STATIONS[curS], E=S.exps[curE], ok=k===E._correct;
+  $('watch').classList.add('hidden');
+  $('opts').querySelectorAll('button').forEach(b=>{ if(b.dataset.k===E._correct) b.classList.add('right'); else if(b.dataset.k===k) b.classList.add('wrong'); });
+  let h=`<span class="badge ${ok?'ok':'bad'}">${ok?'Richtig!':'Nicht ganz – die richtige Antwort ist grün markiert.'}</span><div class="expl">${E.explain}</div>`;
+  const last=curE===S.exps.length-1;
+  if(last){ h+=`<div class="merke"><div class="mh">Merke</div>${S.merke}<div class="heft">✎ Übernehmen Sie den Merksatz in Ihr Heft.</div></div>`; done.add(curS); renderNav(); }
+  h+=`<div class="btnrow">`+(E.nosim?'':`<button class="plain" id="again">Versuch wiederholen</button>`)+
+     (last ? (curS<STATIONS.length-1?`<button class="main" id="next">Weiter zu Station ${curS+2}</button>`:`<button class="main" id="next">Zum freien Experimentieren</button>`) : `<button class="main" id="next">Nächster Versuch</button>`)+`</div>`;
+  $('fb').innerHTML=h;
+  if($('again')) $('again').onclick=()=>loadExp();
+  $('next').onclick=()=>{ if(!last){ curE++; loadExp(); try{ $('taskCard').scrollIntoView({behavior:'smooth'}); }catch(e){} } else if(curS<STATIONS.length-1) gotoStation(curS+1,0); else gotoFree(); };
+  try{ $('fb').scrollIntoView({behavior:'smooth',block:'nearest'}); }catch(e){}
+}
+
+/* ===================== FREIES EXPERIMENTIEREN ===================== */
+let freeRx='r1';
+function gotoFree(){
+  mode='free'; $('taskCard').classList.add('hidden'); $('freeCard').classList.remove('hidden');
+  initReaction(freeRx); buildFree(); renderNav(); $('result').classList.add('hidden');
+}
+function buildFree(){
+  $('rxBar').innerHTML=''; RX.forEach(r=>{ const b=document.createElement('button'); b.className='rx-btn'+(r.id===rx.id?' active':''); b.textContent=r.name; b.onclick=()=>{ freeRx=r.id; initReaction(r.id); buildFree(); $('result').classList.add('hidden'); }; $('rxBar').appendChild(b); });
+  const nm=sd=>names(sd);
+  $('ops').innerHTML=`<div class="group"><div class="group-title">Konzentration</div><div class="btns">
+    <button class="op" data-type="add" data-side="L">Edukte zugeben<small>${nm('L')}</small></button>
+    <button class="op" data-type="remove" data-side="L">Edukte entziehen<small>${nm('L')}</small></button>
+    <button class="op" data-type="add" data-side="R">Produkte zugeben<small>${nm('R')}</small></button>
+    <button class="op" data-type="remove" data-side="R">Produkte entziehen<small>${nm('R')}</small></button></div></div>
+    <div class="group"><div class="group-title">Druck</div><div class="btns">
+    <button class="op" data-type="p" data-dir="up">Druck erhöhen<small>Volumen halbieren</small></button>
+    <button class="op" data-type="p" data-dir="down">Druck verringern<small>Volumen verdoppeln</small></button></div></div>
+    <div class="group"><div class="group-title">Temperatur</div><div class="btns">
+    <button class="op" data-type="T" data-dir="up">Temperatur erhöhen<small>+${rx.Tstep} K</small></button>
+    <button class="op" data-type="T" data-dir="down">Temperatur senken<small>–${rx.Tstep} K</small></button></div></div>
+    <div class="group"><div class="group-title">Katalysator</div><div class="btns"><button class="op" data-type="cat" id="catBtn">Katalysator zugeben</button></div></div>`;
+  $('ops').querySelectorAll('button.op').forEach(b=>b.onclick=()=>{ const op={type:b.dataset.type}; if(b.dataset.side) op.side=b.dataset.side; if(b.dataset.dir) op.dir=b.dataset.dir; trigger(op); });
+  updateControls();
+}
+function updateControls(){
+  if(mode!=='free') return;
+  $('ops').querySelectorAll('button.op').forEach(b=>{ let dis=st.busy;
+    if(b.dataset.type==='T'){ if(b.dataset.dir==='up'&&st.T+rx.Tstep>rx.Tmax) dis=true; if(b.dataset.dir==='down'&&st.T-rx.Tstep<rx.Tmin) dis=true; }
+    if(b.dataset.type==='p'){ if(b.dataset.dir==='up'&&st.V<=0.25) dis=true; if(b.dataset.dir==='down'&&st.V>=2) dis=true; }
+    b.disabled=dis; });
+  const cb=$('catBtn'); if(cb){ cb.classList.toggle('on',st.cat); cb.innerHTML=st.cat?'Katalysator entfernen<small>aktiv</small>':'Katalysator zugeben'; }
+}
+let pendingOp=null;
+function trigger(op){ if(st.busy) return; pendingOp=op; $('predText').innerHTML=`<b>${opLabel(op)}.</b><br>Wie reagiert das Gleichgewicht?`; $('overlay').classList.add('show'); }
+document.querySelectorAll('.pred-btns button').forEach(b=>b.onclick=()=>{ $('overlay').classList.remove('show'); if(pendingOp){ freeApply(pendingOp,b.dataset.p); pendingOp=null; } });
+$('predCancel').onclick=()=>{ $('overlay').classList.remove('show'); pendingOp=null; };
+$('resetBtn').onclick=()=>{ initReaction(rx.id); buildFree(); $('result').classList.add('hidden'); };
+function freeApply(op,pred){
+  applyCore(op); st.ev.pred=pred; updateControls();
+  $('result').classList.remove('hidden');
+  $('result').innerHTML=`<b>Änderung ${st.n}: ${st.ev.label}</b><p style="margin:4px 0">Ihre Vorhersage: <span class="shift ${pred}">${DIRS[pred]}</span></p><p style="color:var(--muted);margin:0">Beobachten Sie das Teilchenmodell …</p>`;
+  st.onSettle=(ev)=>{ const dir=expectedDir(ev.op), ok=ev.pred===dir, e=explain(ev,dir);
+    $('result').innerHTML=`<b>Änderung ${ev.n}: ${ev.label}</b>
+      <p style="margin:4px 0">Ergebnis: ${dir==='N'?'<span class="shift N">Keine Verschiebung</span>':`Verschiebung <span class="shift ${dir}">${DIR[dir]}</span>`}</p>
+      <p style="margin:4px 0">Ihre Vorhersage: <span class="shift ${ev.pred}">${DIRS[ev.pred]}</span> <span class="badge ${ok?'ok':'bad'}">${ok?'richtig':'nicht richtig'}</span></p>
+      <div class="ex3"><div><span class="h">Was ist passiert?</span>${e.what}</div><div><span class="h">Warum?</span>${e.why}</div><div><span class="h">Auf Teilchenebene</span>${e.part}</div>${e.mwg?`<div><span class="h">Massenwirkungsgesetz</span>${e.mwg}</div>`:''}</div>`;
+    updateControls(); };
+}
+
+/* ===================== ANZEIGE ===================== */
+function renderSimHeader(){
+  const side=sd=>rx.sp.filter(s=>s.side===sd).map(s=>(s.nu>1?s.nu+' ':'')+s.h).join(' + ');
+  $('eq').innerHTML=`<span>${side('L')}</span>${harp('N')}<span>${side('R')}</span>`;
+  $('rxname').textContent=rx.name.split(':')[0];
+  $('ctx').textContent=rx.dHtext+'. Alle Stoffe sind gasförmig.';
+  $('legC').innerHTML=rx.sp.map(s=>`<span><i style="background:${s.col}"></i>c(${s.h})</span>`).join('');
+  $('mwgBox').classList.toggle('hidden',!MWG);
+}
+/* ---------- Zeichnen ---------- */
+function prep(cv){ const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h); return {ctx,w,h}; }
+function niceStep(r){ const raw=r/4,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p; return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p; }
+function drawChart(){
+  const {ctx,w,h}=prep($('chartC')); const L=48,R=10,T=10,B=28,pw=w-L-R,ph=h-T-B;
+  const t1=Math.max(st.t,WIN), t0=t1-WIN, vis=st.hist.filter(p=>p.t>=t0-0.1);
+  let mx=0; vis.forEach(p=>p.c.forEach(v=>mx=Math.max(mx,v))); if(st.refLines) st.refLines.forEach(r=>mx=Math.max(mx,r.v));
+  const target=Math.max(mx*1.15,1e-6); let y=st.yC; if(y==null||y<mx*1.02) y=target; else y+=(target-y)*0.05; st.yC=y;
+  const stp=niceStep(y), X=t=>L+(t-t0)/WIN*pw, Y=v=>T+ph-v/y*ph;
+  ctx.font='12px -apple-system,Segoe UI,Arial,sans-serif'; ctx.fillStyle='#5b6673'; ctx.strokeStyle='#e3e8ec'; ctx.lineWidth=1; ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let v=0;v<=y+1e-9;v+=stp){ const yy=Y(v); ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(L+pw,yy); ctx.stroke(); ctx.fillText(fmt(v,stp<1?2:1),L-6,yy); }
+  ctx.textAlign='center'; ctx.textBaseline='top'; for(let t=Math.ceil(t0/10)*10;t<=t1;t+=10) ctx.fillText(t+' s',X(t),T+ph+6);
+  ctx.strokeStyle='#8995a1'; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,T+ph); ctx.lineTo(L+pw,T+ph); ctx.stroke();
+  st.events.forEach(e=>{ if(e.t<t0) return; const x=X(e.t); ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle='#9aa5b0'; ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,T+ph); ctx.stroke(); ctx.restore();
+    ctx.fillStyle='#17324d'; ctx.beginPath(); ctx.arc(x,T+10,9,0,7); ctx.fill(); ctx.fillStyle='#fff'; ctx.textBaseline='middle'; ctx.font='bold 11px Arial'; ctx.fillText(e.n,x,T+10); ctx.font='12px -apple-system,Segoe UI,Arial,sans-serif'; ctx.textBaseline='top'; });
+  ctx.save(); ctx.beginPath(); ctx.rect(L,T-2,pw,ph+4); ctx.clip();
+  if(st.refLines) st.refLines.forEach(r=>{ ctx.save(); ctx.strokeStyle=r.col; ctx.globalAlpha=0.7; ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(L,Y(r.v)); ctx.lineTo(L+pw,Y(r.v)); ctx.stroke(); ctx.restore(); });
+  rx.sp.forEach((s,i)=>{ ctx.strokeStyle=s.col; ctx.lineWidth=3; ctx.beginPath(); vis.forEach((p,k)=>{ const x=X(p.t),yy=Y(p.c[i]); if(!k) ctx.moveTo(x,yy); else ctx.lineTo(x,yy); }); ctx.stroke(); });
+  ctx.restore();
+}
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const PR=11; // Teilchenradius in px
+function particle(ctx,s,x,y,r){
+  ctx.fillStyle=s.col; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5;
+  if(s.pair){ [-1,1].forEach(k=>{ ctx.beginPath(); ctx.arc(x+k*r*0.5,y,r*0.72,0,7); ctx.fill(); ctx.stroke(); }); }
+  else { ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.stroke(); }
+  if(s.t.length<=2){ ctx.fillStyle='#fff'; ctx.font='bold 11px -apple-system,Segoe UI,Arial,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s.t,x,y+0.5); }
+}
+function regions(w,h){
+  const x0=10, W=w-20, top=12, full=h-top-58;
+  if(rx.vessel==='twophase'){ const lh=full*0.48, gh=full*0.46*Math.min(1,0.72*Math.sqrt(st.V)/0.72*0.72+0.28*0); 
+    const gH=full*0.5*Math.min(1.0,Math.sqrt(st.V)*0.7);
+    return {g:{x:x0,y:top+full-lh-gH,w:W,h:gH}, l:{x:x0,y:top+full-lh,w:W,h:lh}, top, full, x0, W}; }
+  const gH=full*Math.min(1,0.72*Math.sqrt(st.V));
+  return {g:{x:x0,y:top+full-gH,w:W,h:gH}, l:null, top, full, x0, W};
+}
+function regOf(si,R){ return rx.sp[si].ph==='g'?R.g:R.l; }
+function toPx(p,R){ const g=regOf(p.s,R); return [g.x+PR+3+p.x*(g.w-2*PR-6), g.y+PR+3+p.y*(g.h-2*PR-6)]; }
+function fromPx(si,px,py,R){ const g=regOf(si,R); return [Math.min(1,Math.max(0,(px-g.x-PR-3)/(g.w-2*PR-6))), Math.min(1,Math.max(0,(py-g.y-PR-3)/(g.h-2*PR-6)))]; }
+function newP(si,x,y){ const a=rand()*Math.PI*2; return {s:si,x:x??rand(),y:y??rand(),vx:Math.cos(a),vy:Math.sin(a),lock:false,flash:0,fcol:null}; }
+const rand=Math.random;
+function vcount(si){ return st.parts.filter(p=>p.s===si&&!p.lock).length + st.anims.reduce((a,e)=>a+(e.from.includes(si)?0:0),0); }
+function targetN(si){ const s=rx.sp[si]; return Math.round(st.c[si]*(s.ph==='g'?st.V:1)*st.pScale); }
+function resync(R){
+  rx.sp.forEach((s,si)=>{
+    let n=st.parts.filter(p=>p.s===si).length, T=targetN(si);
+    while(n<T){ const p=newP(si); p.flash=1; p.fcol='#1d2733'; st.parts.push(p); n++; }
+    while(n>T){ const free=st.parts.filter(p=>p.s===si&&!p.lock); if(!free.length) break; const k=st.parts.indexOf(free[Math.floor(rand()*free.length)]); st.parts.splice(k,1); n--; }
+  });
+}
+function startReaction(dir,R){
+  const fromSide=dir==='F'?'L':'R', toSide=dir==='F'?'R':'L';
+  const need=[]; rx.sp.forEach((s,si)=>{ if(s.side===fromSide) for(let k=0;k<s.nu;k++) need.push(si); });
+  const free=si=>st.parts.filter(p=>p.s===si&&!p.lock);
+  const first=free(need[0]); if(!first.length) return false;
+  const p0=first[Math.floor(rand()*first.length)];
+  const chosen=[p0]; const [cx,cy]=toPx(p0,R);
+  for(let k=1;k<need.length;k++){
+    const cand=free(need[k]).filter(p=>!chosen.includes(p)); if(!cand.length) return false;
+    let best=null,bd=1e9; cand.forEach(p=>{ const [x,y]=toPx(p,R); const d=(x-cx)**2+(y-cy)**2; if(d<bd){bd=d;best=p;} }); chosen.push(best);
+  }
+  let mx=0,my=0; chosen.forEach(p=>{ const [x,y]=toPx(p,R); mx+=x; my+=y; }); mx/=chosen.length; my/=chosen.length;
+  if(rx.vessel==='twophase'){ const iface=R.l.y; my=iface; }
+  chosen.forEach(p=>{ p.lock=true; const [x,y]=toPx(p,R); p.ax=x; p.ay=y; });
+  const prods=[]; rx.sp.forEach((s,si)=>{ if(s.side===toSide) for(let k=0;k<s.nu;k++) prods.push(si); });
+  st.anims.push({parts:chosen, mx, my, age:0, dur:0.45, prods, col:dir==='F'?ORANGE:BLUE});
+  return true;
+}
+function finishReaction(an,R){
+  an.parts.forEach(p=>{ const k=st.parts.indexOf(p); if(k>=0) st.parts.splice(k,1); });
+  an.prods.forEach((si,k)=>{ const ang=(k/an.prods.length)*Math.PI*2+rand(); let px=an.mx+Math.cos(ang)*PR*1.2, py=an.my+Math.sin(ang)*PR*1.2;
+    if(rx.vessel==='twophase'){ const g=regOf(si,R); py = rx.sp[si].ph==='g' ? g.y+g.h-PR-4 : g.y+PR+4; }
+    const [x,y]=fromPx(si,px,py,R); const p=newP(si,x,y); p.vx=Math.cos(ang); p.vy=Math.sin(ang); st.parts.push(p); });
+  st.rings.push({x:an.mx,y:an.my,age:0,col:an.col});
+}
+function drawVessel(dt,adv){
+  const {ctx,w,h}=prep($('vessel')); const R=regions(w,h);
+  if(!st.parts){ st.parts=[]; st.anims=[]; st.rings=[]; st.accF=0; st.accR=0; }
+  if(st.resyncNow){ st.resyncNow=false; resync(R); }
+  if(!st.parts.length) resync(R);
+  // Gefäß
+  ctx.lineWidth=3; ctx.strokeStyle='#5c6b79';
+  const gbot=R.top+R.full;
+  if(R.l){ ctx.fillStyle='#dbeaf5'; ctx.fillRect(R.l.x,R.l.y,R.l.w,R.l.h); }
+  const tin=rx.sp.findIndex(s=>s.tint);
+  ctx.fillStyle='#f7f9fb'; ctx.fillRect(R.g.x,R.g.y,R.g.w,R.g.h);
+  if(tin>=0){ const s=rx.sp[tin], a=Math.min(0.55,Math.max(0.03,s.tk*0.6*Math.pow(st.c[tin]/s.c,1.6))); ctx.fillStyle=`rgba(${s.tint[0]},${s.tint[1]},${s.tint[2]},${a})`; ctx.fillRect(R.g.x,R.g.y,R.g.w,R.g.h); }
+  ctx.beginPath(); ctx.moveTo(R.x0,R.top-4); ctx.lineTo(R.x0,gbot); ctx.lineTo(R.x0+R.W,gbot); ctx.lineTo(R.x0+R.W,R.top-4); ctx.stroke();
+  ctx.fillStyle='#7d8b98'; ctx.fillRect(R.x0+2,R.g.y-9,R.W-4,9); ctx.fillRect(R.x0+R.W/2-5,R.top-6,10,Math.max(0,R.g.y-9-(R.top-6)));
+  // Reaktionen auslösen (Raten aus der Simulation)
+  const r=rates(st.c), volF=rx.vessel==='twophase'?1:st.V;
+  if(!st.paused&&!st.hold){
+    st.accF=Math.min(4,st.accF+r.vf*volF*st.pScale*adv); st.accR=Math.min(4,st.accR+r.vr*volF*st.pScale*adv);
+    while(st.accF>=1){ st.accF--; startReaction('F',R); }
+    while(st.accR>=1){ st.accR--; startReaction('R',R); }
+    // Nachführen, falls die Teilchenzahlen deutlich von der Simulation abweichen
+    const L0=rx.sp.findIndex(s=>s.side==='L'); const nL=st.parts.filter(p=>p.s===L0).length - st.anims.reduce((a,an)=>a+an.parts.filter(p=>p.s===L0).length,0) + st.anims.reduce((a,an)=>a+an.prods.filter(x=>x===L0).length,0);
+    const diff=nL-targetN(L0);
+    if(diff>=rx.sp[L0].nu+1 && st.anims.length<8) startReaction('F',R);
+    if(diff<=-(rx.sp[L0].nu+1) && st.anims.length<8) startReaction('R',R);
+    // große Abweichung (z. B. bei niedriger Bildrate): sofort angleichen
+    let guard=0, d2=diff;
+    while(Math.abs(d2)>2*rx.sp[L0].nu+2 && guard<6){ guard++; const dd=d2>0?'F':'R'; if(startReaction(dd,R)){ st.anims[st.anims.length-1].age=st.anims[st.anims.length-1].dur; d2+= dd==='F'? -rx.sp[L0].nu : rx.sp[L0].nu; } else break; }
+  }
+  // Bewegung
+  const spd=(st.paused?0:1)*0.16*Math.sqrt((st.T+273.15)/(rx.T0+273.15));
+  st.parts.forEach(p=>{ if(p.lock) return; const g=regOf(p.s,R); const sx=200/Math.max(g.w,60), sy=200/Math.max(g.h,40);
+    p.x+=p.vx*spd*dt*sx; p.y+=p.vy*spd*dt*sy;
+    if(p.x<0){p.x=-p.x;p.vx=Math.abs(p.vx);} if(p.x>1){p.x=2-p.x;p.vx=-Math.abs(p.vx);} if(p.y<0){p.y=-p.y;p.vy=Math.abs(p.vy);} if(p.y>1){p.y=2-p.y;p.vy=-Math.abs(p.vy);}
+    p.x=Math.min(1,Math.max(0,p.x)); p.y=Math.min(1,Math.max(0,p.y)); });
+  // Animationen: Teilchen stoßen zusammen
+  st.anims.forEach(an=>{ if(!st.paused) an.age+=dt; });
+  st.anims.filter(an=>an.age>=an.dur).forEach(an=>finishReaction(an,R));
+  st.anims=st.anims.filter(an=>an.age<an.dur);
+  // Zeichnen
+  st.parts.forEach(p=>{ if(p.lock) return; const [x,y]=toPx(p,R); particle(ctx,rx.sp[p.s],x,y,PR);
+    if(p.flash>0){ ctx.globalAlpha=p.flash; ctx.strokeStyle=p.fcol; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,PR+5,0,7); ctx.stroke(); ctx.globalAlpha=1; if(!st.paused) p.flash=Math.max(0,p.flash-dt*1.1); } });
+  st.anims.forEach(an=>{ const q=Math.min(1,an.age/an.dur), e=q*q*(3-2*q);
+    an.parts.forEach(p=>{ const x=p.ax+(an.mx-p.ax)*e, y=p.ay+(an.my-p.ay)*e; particle(ctx,rx.sp[p.s],x,y,PR); }); });
+  st.rings=st.rings.filter(rg=>rg.age<0.6);
+  st.rings.forEach(rg=>{ if(!st.paused) rg.age+=dt; ctx.globalAlpha=1-rg.age/0.6; ctx.strokeStyle=rg.col; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(rg.x,rg.y,PR+4+rg.age*16,0,7); ctx.stroke(); ctx.globalAlpha=1; });
+  // Teilchenzahlen
+  ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.font='14px -apple-system,Segoe UI,Arial,sans-serif';
+  let xx=R.x0, yy=gbot+14;
+  rx.sp.forEach((s,si)=>{ const n=st.parts.filter(p=>p.s===si).length; particle(ctx,s,xx+8,yy,7); ctx.fillStyle='#1d2733'; ctx.font='14px -apple-system,Segoe UI,Arial,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    const lab=s.t+': '+n; ctx.fillText(lab,xx+20,yy); xx+=ctx.measureText(lab).width+40; });
+  // Geschwindigkeitsbalken
+  const vm=Math.max(r.vf,r.vr,1e-12), bw=Math.min(260,(w-160)), by=gbot+36;
+  ctx.font='600 13px -apple-system,Segoe UI,Arial,sans-serif'; ctx.textAlign='left';
+  ctx.fillStyle=ORANGE; ctx.fillText('Hinreaktion',R.x0,by); ctx.fillRect(R.x0+95,by-5,bw*r.vf/vm,10);
+  ctx.fillStyle=BLUE; ctx.fillText('Rückreaktion',R.x0,by+15); ctx.fillRect(R.x0+95,by+10,bw*r.vr/vm,10);
+}
+function volText(){ return {0.25:'¼ V₀',0.5:'½ V₀',1:'V₀',2:'2 V₀'}[st.V]||fmt(st.V,2)+' V₀'; }
+function unitK(){ const dn=rx.sp.reduce((a,s)=>a+(s.side==='R'?s.nu:-s.nu),0); if(!dn) return ''; if(dn===-1) return ' L·mol⁻¹'; if(dn===1) return ' mol·L⁻¹'; return dn<0?` L${['','','²','³'][-dn]}·mol${['','','⁻²','⁻³'][-dn]}`:` mol${['','','²','³'][dn]}·L${['','','⁻²','⁻³'][dn]}`; }
+function updateText(){
+  const r=rates(st.c), eq=imbalance()<0.01;
+  $('status').innerHTML=`<span>Temperatur: <b>${st.T} °C</b></span><span>Volumen: <b>${volText()}</b></span><span>Katalysator: <b>${st.cat?'ja':'nein'}</b></span>`;
+  $('phase').innerHTML= st.hold ? '<b>Startzustand</b> – die Simulation startet nach Ihrer Antwort.' : (eq ? '<b>Gleichgewicht:</b> Hin- und Rückreaktion laufen gleich schnell ab. Die Teilchenzahlen bleiben konstant.'
+    : (r.vf>r.vr ? '<b>Kein Gleichgewicht:</b> Die Hinreaktion läuft schneller ab – es entstehen Produkte.' : '<b>Kein Gleichgewicht:</b> Die Rückreaktion läuft schneller ab – es entstehen Edukte.'));
+  if(MWG){
+    const term=sd=>rx.sp.filter(s=>s.side===sd).map(s=>`c${s.nu>1?'<sup>'+s.nu+'</sup>':''}(${s.h})`).join(' · ');
+    const Q=Qof(st.c),K=r.K, rel=Math.abs(Q/K-1)<0.01?'eq':(Q<K?'lt':'gt');
+    const t={eq:['Q = K','Gleichgewicht','#e5f3ea','#2f7d4a'],lt:['Q &lt; K','Hinreaktion überwiegt','#fbeee6','#c05621'],gt:['Q &gt; K','Rückreaktion überwiegt','#e6eef8','#2b6cb0']}[rel];
+    $('mwg').innerHTML=`<b>Massenwirkungsgesetz</b><div class="row"><span>K<sub>c</sub> = <span class="frac"><span>${term('R')}</span><span>${term('L')}</span></span></span><span>Q = <b>${fmtSig(Q)}</b>${unitK()}</span><span>K<sub>c</sub>(${st.T} °C) = <b>${fmtSig(K)}</b>${unitK()}</span><span class="qk" style="background:${t[2]};color:${t[3]}">${t[0]}: ${t[1]}</span></div><p class="note">Q: Konzentrationsquotient zum aktuellen Zeitpunkt. K<sub>c</sub>: sein Wert im Gleichgewicht – hängt nur von der Temperatur ab. (Modellwerte)</p>`;
+  }
+}
+let last=performance.now(), tt=0;
+function loop(now){
+  const dt=Math.min((now-last)/1000,0.1); last=now;
+  let adv=0;
+  if(!st.paused&&!st.hold){
+    const r=rates(st.c); let lam=0; rx.sp.forEach((s,i)=>{ lam+=s.nu*s.nu/Math.max(st.c[i],1e-6)/phaseVol(s); }); lam*=Math.max(r.vf,r.vr);
+    const f=Math.min(8,Math.max(1,LAMBDA/Math.max(lam,1e-9)));
+    adv=dt*f;
+    const sub=Math.max(1,Math.ceil(adv/0.004)), hh=adv/sub; for(let k=0;k<sub;k++){ step(hh); st.sampleT+=hh; if(st.sampleT>=0.05){ st.sampleT=0; pushHist(); } }
+    if(st.busy) checkSettled(); }
+  drawVessel(dt,adv); drawChart(); tt+=dt; if(tt>0.15){ tt=0; updateText(); }
+  requestAnimationFrame(loop);
+}
+gotoStation(0,0); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
